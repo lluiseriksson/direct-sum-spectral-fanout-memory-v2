@@ -55,9 +55,9 @@ At $L \ge 1$ distinct boundary frequencies on the unit circle $\T$, a passive lo
 \[
 r - k \;\le\; d_{\min} \;\le\; k(L-1),
 \]
-independent of frame gauges and node separation. The upper bound is constructive via a zero-Schur positive semidefinite completion of the boundary Pick matrix for any shift $t > t_{\min} = -\lambda_{\min}(A_0)$; we identify the diagonal blocks with projected Wigner--Smith group delays, prove strict convexity of the total delay trace $\tr P(t)$ with a unique optimal shift $t^\star$, and bound the resulting condition-number versus pole-radius trade-off. The lower bound follows independently from the resolvent subspace containment and Pick--Stein displacement inertia.
+independent of frame gauges and node separation. The upper bound is constructive via a zero-Schur positive semidefinite completion of the boundary Pick matrix for any shift $t > t_{\min} = -\lambda_{\min}(A_0)$; we identify the diagonal blocks with projected Wigner--Smith group delays, prove convexity of the total delay trace $\tr P(t)$ (strictly convex whenever $B_0 \ne 0$, with a unique finite minimizer $t^\star > t_{\min}$ whenever $\lim_{t \downarrow t_{\min}} \Phi'(t) < 0$), and prove explicit bounds on the resulting condition-number versus pole-radius trade-off. The lower bound follows independently from the resolvent subspace containment and Pick--Stein displacement inertia.
 
-The generic law exposes an exact-data discontinuity: we exhibit $L$ direct-sum $k$-planes whose pairwise principal angles tend to zero ($\varepsilon \downarrow 0$) while $d_{\min}(\varepsilon) \equiv k(L-1)$ for every $\varepsilon > 0$ before collapsing to $0$ at $\varepsilon = 0$, governed by exact Gram margin $\varepsilon^2/(1+\varepsilon^2)$. A gauge-invariant, fail-closed noisy projector-sum certificate quantifies the $O(\varepsilon^2)$ precision needed to certify this cost and detects invalid error models. For scalar target lines ($k=1$), we prove the complete three-line phase diagram ($L=3$, all $N \ge 1$)---degree $0$ for one line, degree $1$ precisely for three distinct coplanar lines, and degree $2$ otherwise, showing that repeating a target raises minimal degree from $1$ to $2$---and extend the exact degree-one characterization to arbitrary $L \ge 3$ via Bloch coplanarity and $L-3$ real M\"obius cross-ratio constraints. Core algebraic, matrix-completion, colligation-kernel, Gram-spectrum, noisy-certificate, and M\"obius-rigidity theorems are machine-checked in standalone zero-Mathlib Lean~4.36.0 (22 audited theorems, $0$ \texttt{sorry}, $0$ warnings, $0$ custom axioms), complemented by an AST-audited zero-float SymPy verifier (\texttt{pytest -W error}) and a fully specified deterministic numerical campaign archived at \url{https://github.com/lluiseriksson/direct-sum-spectral-fanout-memory-v2} (release \texttt{v1.0.0}).
+The generic law exposes an exact-data discontinuity: we exhibit $L$ direct-sum $k$-planes whose pairwise principal angles tend to zero ($\varepsilon \downarrow 0$) while $d_{\min}(\varepsilon) \equiv k(L-1)$ for every $\varepsilon > 0$ before collapsing to $0$ at $\varepsilon = 0$, governed by exact Gram margin $\varepsilon^2/(1+\varepsilon^2)$. A gauge-invariant, fail-closed noisy projector-sum certificate quantifies the $O(\varepsilon^2)$ precision needed to certify this cost and detects invalid error models. For scalar target lines ($k=1$), we prove the complete three-line phase diagram ($L=3$, all $N \ge 1$)---degree $0$ for one line, degree $1$ precisely for three distinct coplanar lines, and degree $2$ otherwise, showing that repeating a target raises minimal degree from $1$ to $2$---and extend the exact degree-one characterization to arbitrary $L \ge 3$ via Bloch coplanarity and $L-3$ real M\"obius cross-ratio constraints. Core algebraic, matrix-completion, colligation-kernel, Gram-spectrum, noisy-certificate, and M\"obius-rigidity theorems are machine-checked in standalone zero-Mathlib Lean~4.36.0 (22 audited theorems, $0$ \texttt{sorry}, $0$ warnings, $0$ custom axioms), complemented by an AST-audited zero-float SymPy verifier (\texttt{pytest -W error}) and a fully specified deterministic numerical campaign archived at \url{https://github.com/lluiseriksson/direct-sum-spectral-fanout-memory-v2} (release \texttt{v1.0.1}).
 \end{abstract}
 
 \noindent\textbf{Keywords:} rational inner matrix; McMillan degree; boundary Nevanlinna--Pick interpolation; positive semidefinite completion; Stein displacement; Wigner--Smith delay; spectral routing; Grassmannian.
@@ -102,7 +102,7 @@ d_{\min}(\zeta, Y; X) = k(L-1).
 When $N \ge Lk$, the direct-sum locus $\mathcal{U} \subset \Gr(k, N)^L$ is open and dense. Hence the largest possible minimum degree $k(L-1)$ is the generic value rather than an exceptional orthogonal value.
 \end{corollary}
 
-Applying Theorem~\ref{thm:sandwich} with $L=2$ to any pair $(Y_i, Y_j)$ ($i \ne j$) drawn from a direct-sum table yields $d_{\min}(\{\zeta_i,\zeta_j\}, \{Y_i,Y_j\}; X) = k$. For $L \ge 2$, the ratio between the global minimum degree and the largest pairwise minimum degree is therefore $L - 1$: pairwise feasibility does not aggregate into global state economy. This complements recent exact action--memory tradeoffs for two-node arcs~\cite{Eriksson2026ActionMemoryDiamond,Eriksson2026SpectralSwitchSpeedLimits} and multi-node delay tomography~\cite{Eriksson2026DelayPickTomography}, where pairwise feasibility already underestimates multi-frequency memory obstructions.
+Applying Theorem~\ref{thm:sandwich} with $L=2$ to any pair $(Y_i, Y_j)$ ($i \ne j$) drawn from a direct-sum table yields $d_{\min}(\{\zeta_i,\zeta_j\}, \{Y_i,Y_j\}; X) = k$. For $L \ge 2$, the ratio between the global minimum degree and the largest pairwise minimum degree is therefore $L - 1$: pairwise feasibility does not aggregate into global state economy. This complements related passive-network studies on two-node action--memory tradeoffs~\cite{Eriksson2026ActionMemoryDiamond,Eriksson2026SpectralSwitchSpeedLimits} and multi-node delay tomography~\cite{Eriksson2026DelayPickTomography} archived on AIRR.
 
 Three structural features separate Theorem~\ref{thm:sandwich} and Corollary~\ref{cor:generic} from the orthogonal case:
 \begin{enumerate}[leftmargin=*,nosep]
@@ -134,7 +134,7 @@ The diagonal blocks $P_{ii} = P_{ii}^*$ are unconstrained because both numerator
 P - Z^* P Z = J_L \otimes I_k - G.
 \end{equation}
 
-We isolate the finite-dimensional boundary Nevanlinna--Pick realization bridge~\cite{BallKim1994,BolotnikovDym2006,GombaniMichaletzky2007} in a self-contained form with explicit decoupling of unit-circle modes prior to resolvent inversion and an explicit unitary-colligation converse.
+We isolate the finite-dimensional boundary Nevanlinna--Pick realization bridge~\cite{BallGohbergRodman1990,BallKim1994,BolotnikovDym2006,GombaniMichaletzky2007} in a self-contained form with explicit decoupling of unit-circle modes prior to resolvent inversion and an explicit unitary-colligation converse.
 
 \begin{proposition}[Rank--degree bridge]\label{prop:bridge}
 Let $N \ge 1$, $1 \le k \le N$, $L \ge 1$, $\zeta_1, \dots, \zeta_L \in \T$ distinct, and $X, W_1, \dots, W_L \in \C^{N \times k}$ isometric.
@@ -248,11 +248,12 @@ satisfies $\Phi''(t) = 2\tr\!\bigl(B_0^* (t I_m + A_0)^{-3} B_0\bigr) \ge 0$ on 
 \kappa_+(P(t)) \le \frac{t + \lambda_{\max}(A_0)}{t + \lambda_{\min}(A_0)} + \frac{\|B_0\|_2^2}{(t + \lambda_{\min}(A_0))^2}
 \;\xrightarrow[t \to \infty]{}\; 1.
 \end{equation}
-\item \emph{(Resolvent growth and pole proximity)} If the realization $U_s$ produced from $P(t)$ in Proposition~\ref{prop:bridge}(i) has no decoupled unimodular modes ($\mathcal{H}_u = \{0\}$), then for every $i \in \{1,\dots,L-1\}$,
+\item \emph{(Resolvent growth and pole proximity)} If the realization $U_s$ produced from $P(t)$ in Proposition~\ref{prop:bridge}(i) has state dimension $q_s \ge 1$ and no decoupled unimodular modes ($\mathcal{H}_u = \{0\}$), then for every $i \in \{1,\dots,L-1\}$,
 \begin{equation}\label{eq:res_lower}
-\bigl\|(I_{q_s} - \zeta_i A_s)^{-1}\bigr\|_2 \;\ge\; \sqrt{t}.
+\bigl\|(I_{q_s} - \zeta_i A_s)^{-1}\bigr\|_2 \;\ge\; \sqrt{t}, \qquad
+\rho(A_s) \;>\; 1 - 2\, t^{-1/(2 q_s)}.
 \end{equation}
-In particular, choosing $t \gg 1$ forces the poles of $S$ toward $\T$ ($\|A_s\|_2 \ge 1 - t^{-1/2}$ whenever $\|A_s\|_2 < 1$), whereas $t = t^\star$ balances conditioning against stored energy and pole radius.
+In particular, $\|A_s\|_2 \ge 1 - t^{-1/2}$ whenever $\|A_s\|_2 < 1$, and for fixed $q_s \le k(L-1)$ taking $t \to \infty$ forces the pole spectral radius $\rho(A_s) \to 1^-$, whereas $t = t^\star$ balances conditioning against stored energy and pole proximity.
 \end{enumerate}
 \end{proposition}
 
@@ -279,7 +280,13 @@ Dividing gives \eqref{eq:cond_bound}.
 \[
 k t = \tr(F_i^* F_i) = \|(I_{q_s} - \zeta_i A_s)^{-1} B_s X\|_F^2 \le \|(I_{q_s} - \zeta_i A_s)^{-1}\|_2^2 \cdot k,
 \]
-proving \eqref{eq:res_lower}.
+giving $\|(I_{q_s} - \zeta_i A_s)^{-1}\|_2 \ge \sqrt{t}$. To deduce the spectral-radius bound, take a Schur decomposition $A_s = V T V^*$ with $V \in U(q_s)$ and $T = \Lambda + N$ upper triangular, where $\Lambda$ is diagonal with $\|\Lambda\|_2 = \rho := \rho(A_s) < 1$ and $N$ is strictly upper triangular ($N^{q_s} = 0$). Since $\|T\|_2 = \|A_s\|_2 \le 1$, we have $\|N\|_2 = \|T - \Lambda\|_2 \le 1 + \rho < 2$. Writing $I_{q_s} - \zeta_i T = (I_{q_s} - \zeta_i \Lambda)(I_{q_s} - M)$ with strictly upper triangular $M := (I_{q_s} - \zeta_i \Lambda)^{-1} \zeta_i N$ ($M^{q_s} = 0$) and $x := 2/(1 - \rho) \ge 2$, we have $\|M\|_2 < x$ and hence
+\[
+\sqrt{t} \;\le\; \bigl\|(I_{q_s} - \zeta_i T)^{-1}\bigr\|_2
+\;\le\; \frac{1}{1-\rho}\sum_{j=0}^{q_s-1} x^j
+\;=\; \frac{x}{2(x-1)}(x^{q_s} - 1) \;<\; x^{q_s} = \left(\frac{2}{1-\rho}\right)^{q_s},
+\]
+because $x \ge 2$ implies $x \le 2(x-1)$. Taking $q_s$-th roots yields $1 - \rho < 2 t^{-1/(2 q_s)}$, proving \eqref{eq:res_lower}.
 \end{proof}
 
 \section{The Span Obstruction and Elementary Density Proof}\label{sec:lower}
@@ -346,7 +353,11 @@ For all distinct $i, j$, the cross-Gram overlap is
 \begin{equation}\label{eq:collision_overlap}
 W_i(\varepsilon)^* W_j(\varepsilon) = \frac{1}{1 + \varepsilon^2}\, I_k,
 \end{equation}
-so every principal angle $\theta_{ij}(\varepsilon) = \arccos\!\bigl((1+\varepsilon^2)^{-1}\bigr) = \arctan(\varepsilon)$ tends to zero as $\varepsilon \downarrow 0$.
+so every pairwise principal angle
+\[
+\theta_{ij}(\varepsilon) = \arccos\!\bigl((1+\varepsilon^2)^{-1}\bigr) = \arctan\!\bigl(\varepsilon\sqrt{2 + \varepsilon^2}\bigr) = \sqrt{2}\,\varepsilon + O(\varepsilon^3)
+\]
+tends linearly to zero as $\varepsilon \downarrow 0$.
 
 \begin{corollary}[Maximal memory at arbitrarily small angles]\label{cor:collision}
 For the family \eqref{eq:collision_family} at any $L \ge 2$ distinct nodes $\zeta_1, \dots, \zeta_L \in \T$,
@@ -411,7 +422,7 @@ In particular, if $q_\eta = Lk$, then $d_{\min} = k(L-1)$ exactly.
 (ii) Since $H \succeq 0$, $\lambda_{\min}(H) \ge 0$. Under \eqref{eq:weyl_event}, $\lambda_{\min}(\widehat{H}) \ge \lambda_{\min}(H) - \eta \ge -\eta$, contradicting $\lambda_{\min}(\widehat{H}) < -\eta$ (verified in Lean~4 as \texttt{noisy\_certificate\_falsification}).
 \end{proof}
 
-The rule is strictly \emph{fail-closed}: an overly conservative $\eta$ can reduce $q_\eta$ (abstention) but can never overstate $d_{\min}$ on the event \eqref{eq:weyl_event}. For the colliding family \eqref{eq:collision_family}, certifying $q_\eta = Lk$ requires $\eta < \varepsilon^2/(1+\varepsilon^2) = O(\varepsilon^2)$: nearly coincident direct-sum planes are linearly close in angle yet quadratically hard to certify as algebraically independent.
+The rule is strictly \emph{fail-closed}: an overly conservative $\eta$ can reduce $q_\eta$ (abstention) but can never overstate $d_{\min}$ on the event \eqref{eq:weyl_event}. For the colliding family \eqref{eq:collision_family}, $\lambda_{\min}^+(H_\varepsilon) = \varepsilon^2/(1+\varepsilon^2)$, so Weyl's inequality guarantees $q_\eta = Lk$ whenever $\eta < \frac{1}{2}\lambda_{\min}^+(H_\varepsilon) = \varepsilon^2/(2(1+\varepsilon^2))$ (since then $\lambda_{Lk}(\widehat{H}) \ge \lambda_{Lk}(H_\varepsilon) - \eta > \eta$), while under worst-case perturbation $\widehat{H} = H_\varepsilon - \eta I_N$ certification fails as soon as $\eta \ge \varepsilon^2/(2(1+\varepsilon^2))$: nearly coincident direct-sum planes are linearly close in angle yet quadratically hard ($O(\varepsilon^2)$) to certify as algebraically independent.
 
 \section{The Three-Line Phase Diagram and Exact \texorpdfstring{$L$}{L}-Line Degree-One Criterion}\label{sec:phase}
 
@@ -503,7 +514,7 @@ For $L = 3$, condition (ii) is automatic and (iii) is vacuous, recovering Theore
 
 All mathematical theorems in Sections~\ref{sec:intro}--\ref{sec:phase} are proved analytically and do not rely on floating-point evidence. To provide independent machine-checked assurance and full computational reproducibility, we accompany this paper with a public MIT-licensed verification repository at
 \begin{center}
-\url{https://github.com/lluiseriksson/direct-sum-spectral-fanout-memory-v2} \quad (release \texttt{v1.0.0}),
+\url{https://github.com/lluiseriksson/direct-sum-spectral-fanout-memory-v2} \quad (release \texttt{v1.0.1}),
 \end{center}
 strictly separating three verification layers: (1) standalone zero-Mathlib Lean~4.36.0 proofs, (2) an AST-audited zero-float exact SymPy test suite, and (3) a fully specified deterministic numerical stress-test campaign.
 
@@ -516,14 +527,14 @@ strictly separating three verification layers: (1) standalone zero-Mathlib Lean~
 
 \begin{table}[t]
 \centering
-\caption{Summary of formal Lean 4.36.0 and exact zero-float SymPy verification layers (repository release \texttt{v1.0.0}).}
+\caption{Summary of formal Lean 4.36.0 and exact zero-float SymPy verification layers (repository release \texttt{v1.0.1}). The Lean layer machine-checks the algebraic, matrix-completion, spectral-margin, certificate, and M\"obius core lemmas; analytic existence results (minimal unitary realization, complex Weyl inequality, Potapov factorization) are proved in Sections~\ref{sec:bridge}--\ref{sec:phase}.}
 \label{tab:audit}
 \scriptsize
 \begin{tabular}{@{}llll@{}}
 \toprule
 Layer & Artifact & Scope Verified & Gate Result \\
 \midrule
-Lean 4.36.0 & \texttt{lean/DirectSumFanOutCore.lean} & 22 thms (Thms.~\ref{thm:sandwich}--\ref{thm:phase3}, Prop.~\ref{prop:L4}) & 0 \texttt{sorry}, 0 warn, 0 custom ax. \\
+Lean 4.36.0 & \texttt{lean/DirectSumFanOutCore.lean} & 22 algebraic/matrix/M\"obius lemmas & 0 \texttt{sorry}, 0 warn, 0 custom ax. \\
 Lean Audit  & \texttt{lean/AuditAxioms.lean} & \texttt{\#print axioms} (22 decls.) & Standard kernel axioms only \\
 Exact SymPy & \texttt{src/verify\_exact\_sympy.py} & Zero-Schur, $5{\times}5$ coll., $G_\varepsilon$, $L{=}3,4$ & AST 0/0/0; \texttt{pytest -W error} 5/5 \\
 \bottomrule
@@ -538,7 +549,7 @@ Strictly separated from the exact verifier, \texttt{src/numerical\_campaign.py} 
 \item \textbf{512 arbitrary-node non-orthogonal completions:} Cycling $L \in \{3,\dots,8\}$ and $k \in \{1,2,3\}$ with ambient dimension $N = Lk + 2$, boundary nodes drawn uniformly on $\T$ with minimum pairwise chordal gap $0.15$, Haar-random isometric frames $W_i \in \C^{N \times k}$ (QR of i.i.d.\ $\mathcal{CN}(0,1)$ with positive $R$-diagonal), and optimal-delay shift $t^\star$ (Proposition~\ref{prop:tradeoff}). Across all 512 trials: $512/512$ achieved exact numerical rank $k(L-1)$ (tolerance $10^{-10}\|P\|_2$), worst relative Stein residual $7.52 \times 10^{-16}$, and worst relative PSD violation $5.72 \times 10^{-16}$.
 \item \textbf{20 near-collision fixtures:} Family \eqref{eq:collision_family} with $L = 6$, $k = 1$, $N = 7$ at cube-root-generalized uniform nodes and 20 log-spaced openings $\varepsilon \in [10^{-4}, 10^{-1}]$. All $20/20$ matched \eqref{eq:collision_spec} to max eigenvalue error $2.66 \times 10^{-15}$ and Pick completion rank $5$.
 \item \textbf{Six dense unitary colligations (Table~\ref{tab:colligations}):} Synthesized via lurking-isometry SVD completion using both optimal-delay shift $t^\star$ and an inflated shift $t_{\mathrm{hi}} = t_{\min} + 5\max(1, t^\star - t_{\min}) + 5$. Optimal-delay synthesis achieves $10^{-15}$ interpolation and unitarity errors while substantially lowering both total projected delay $\tr P$ and pole spectral radius $\rho(A_s)$ relative to $t_{\mathrm{hi}}$, matching Proposition~\ref{prop:tradeoff} (Figure~\ref{fig:tradeoff}).
-\item \textbf{1,024 noisy projector-sum trials $+$ 64 falsification trials:} $512$ direct-sum ($r = Lk$) and $512$ rank-deficient ($k \le r < Lk$) tables ($L \in \{3,4,5,6\}$, $k \in \{1,2\}$, $N = Lk + 2$) perturbed by Hermitian Gaussian Wigner noise $\Delta_i$ scaled to exact operator norm $\varepsilon_i \in [0.1, 0.7] \cdot \lambda_{\min}^+(H)/(2L)$ ($\eta = \sum_i \varepsilon_i$). Results: $512/512$ direct-sum tables certified, $0/1{,}024$ overcertifications, and $64/64$ mis-specified-error trials (nullspace perturbation $-0.5 vv^*$ with declared $\eta = 0.1$) detected via $\lambda_{\min}(\widehat{H}) < -\eta$.
+\item \textbf{1,024 noisy projector-sum trials $+$ 64 falsification trials:} $512$ direct-sum ($r = Lk$) and $512$ rank-deficient ($k \le r < Lk$) tables ($L \in \{3,4,5,6\}$, $k \in \{1,2\}$, $N = Lk + 2$) perturbed by Hermitian Gaussian Wigner noise $\Delta_i$ scaled to exact operator norm $\varepsilon_i \in [0.1, 0.7] \cdot \lambda_{\min}^+(H)/(2L)$ ($\eta = \sum_i \varepsilon_i$). Results: $512/512$ direct-sum tables certified, $0/1{,}024$ overcertifications (sanity-checking the implementation in the Weyl-certifiable regime $\eta < \lambda_{\min}^+(H)/2$), and $64/64$ mis-specified-error trials (nullspace perturbation $-0.5 vv^*$ with declared $\eta = 0.1$) detected via $\lambda_{\min}(\widehat{H}) < -\eta$.
 \item \textbf{Four clustered-node stress fixtures:} $L = 4$, $k = 1$, $N = 5$, nodes $\{1, e^{i\delta}, e^{2i\pi/3}, e^{4i\pi/3}\}$ with $\delta \in \{10^{-2}, 10^{-4}, 10^{-6}, 10^{-8}\}$, shift $t = t_{\min} + 1$, declared Stein tolerance $10^{-11}$. Because $\|P\|_2 \propto \delta^{-1}$ (reaching $2.17 \times 10^8$ at $\delta = 10^{-8}$), relative double-precision Stein residuals scale honestly as $O(\epsilon_{\mathrm{mach}}/\delta)$: $3.59\times 10^{-15}$ ($\delta=10^{-2}$), $5.54\times 10^{-13}$ ($\delta=10^{-4}$), $3.68\times 10^{-12}$ ($\delta=10^{-6}$, all passing $10^{-11}$), and $5.17\times 10^{-9}$ at $\delta=10^{-8}$ (exceeding $10^{-11}$ due to IEEE-754 cancellation, while numerical rank remains $3$). We do not claim reliable double-precision colligation synthesis at $\delta = 10^{-8}$.
 \end{enumerate}
 
@@ -570,7 +581,7 @@ $L$ & $k$ & $N$ & States & $t^\star$ & Interp.\ err. & Unitary err. & $\rho(A_s(
 
 \section{Scope, Relation to Prior Work, and Limitations}\label{sec:scope}
 
-Boundary matrix Schur interpolation, minimal rational interpolation, and degree control rest on a deep classical literature~\cite{Potapov1955,AntoulasBallKangWillems1990,BallKim1994,BolotnikovDym2006,GombaniMichaletzky2007,BallBolotnikov2018}. Scalar boundary Blaschke interpolation has sharp minimal-degree theory~\cite{JonesRuscheweyh1987,SemmlerWegert2006}, subspace Nevanlinna--Pick interpolation has been applied to discrete-time matrix all-pass filter design~\cite{RapisardaWillems1997,BharathGaharwarAppaiahPal2023}, and positive semidefinite completion is classical~\cite{Dancis1992}. We do not claim any of these general tools as new.
+Boundary matrix Schur interpolation, tangential rational interpolation, and degree control rest on a deep classical literature~\cite{Potapov1955,AntoulasBallKangWillems1990,BallGohbergRodman1990,BallKim1994,BolotnikovDym2006,GombaniMichaletzky2007,BallBolotnikov2018}. Scalar boundary Blaschke interpolation has sharp minimal-degree theory~\cite{JonesRuscheweyh1987,SemmlerWegert2006}, subspace Nevanlinna--Pick interpolation has been applied to discrete-time matrix all-pass filter design~\cite{RapisardaWillems1997,BharathGaharwarAppaiahPal2023}, and positive semidefinite completion is classical~\cite{Dancis1992}. We do not claim any of these general tools as new.
 
 Our contribution is their sharp synthesis for gauge-free passive subspace spectral fan-out: the node-independent universal sandwich (Theorem~\ref{thm:sandwich}), open-dense generic maximality (Corollary~\ref{cor:generic}), the universal zero-Schur completion with exact Wigner--Smith delay optimization and conditioning--pole bounds (Lemma~\ref{lem:zeroschur}, Proposition~\ref{prop:tradeoff}), the colliding-target discontinuity and quadratic Gram margin (Corollary~\ref{cor:collision}), the gauge-invariant fail-closed noisy span certificate (Theorem~\ref{thm:noisy}), and the exact $L=3$ phase diagram and $L \ge 3$ degree-one cross-ratio criterion (Theorem~\ref{thm:phase3}, Proposition~\ref{prop:L4}).
 
@@ -588,7 +599,7 @@ Several scope boundaries remain explicit:
 Generic passive spectral fan-out is maximally expensive. The exact state count $k(L-1)$ requires neither orthogonal targets, nor large principal angles, nor wide frequency separation: it is forced by algebraic independence on an open dense subset of $\Gr(k, N)^L$ and persists at arbitrarily small positive angles. The zero-Schur completion proves that no routing table costs more, while resolvent containment and Pick--Stein inertia prove that direct-sum tables cost no less. The colliding family separates exact complexity from geometric proximity through the quadratic margin $\varepsilon^2/(1+\varepsilon^2)$, turning that separation into a fail-closed certification threshold. Finally, the three-line phase diagram and $L$-line cross-ratio criterion show that span determines exact memory only on the generic stratum: on singular strata, M\"obius rigidity supplies an independent memory obstruction.
 
 \medskip
-\noindent\textbf{Data and code availability.} The standalone Lean~4.36.0 formalization, AST-audited zero-float SymPy verifier, deterministic numerical campaign, frozen JSON summary, and figure generation scripts are archived under the MIT license at \url{https://github.com/lluiseriksson/direct-sum-spectral-fanout-memory-v2} (release \texttt{v1.0.0}).
+\noindent\textbf{Data and code availability.} The standalone Lean~4.36.0 formalization, AST-audited zero-float SymPy verifier, deterministic numerical campaign, frozen JSON summary, and figure generation scripts are archived under the MIT license at \url{https://github.com/lluiseriksson/direct-sum-spectral-fanout-memory-v2} (release \texttt{v1.0.1}).
 
 \medskip
 \noindent\textbf{AI-assistance disclosure.} The author used AI assistance for literature triage, Lean~4.36.0 mechanization, symbolic and numerical verification scripting, adversarial proof review, and manuscript editing. All mathematical statements, proofs, code artifacts, and citations were audited by the author, who takes full responsibility for every claim.

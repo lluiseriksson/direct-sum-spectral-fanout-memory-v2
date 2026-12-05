@@ -1,0 +1,599 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=NavyBlue,citecolor=NavyBlue,urlcolor=NavyBlue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\ran}{ran}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Gr}{Gr}
+\DeclareMathOperator{\CR}{CR}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\degMcM}{deg_{McM}}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\D}{\mathbb{D}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Nset}{\mathbb{N}}
+\newcommand{\leanid}[1]{{\footnotesize\texttt{#1}}}
+
+\title{\textbf{Exact Memory of Direct-Sum Spectral Fan-Out:\\
+Generic Maximality, Colliding Targets, and the Three-Line Phase Diagram}}
+
+\author{Lluis Eriksson\\
+\small Independent Researcher, \"Ostersund, Sweden\\
+\small \texttt{editor@airr.science}}
+
+\date{5 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+At $L \ge 1$ distinct boundary frequencies on the unit circle $\T$, a passive lossless $N \times N$ network ($N \ge 1$) is required to route one fixed $k$-dimensional input channel ($1 \le k \le N$) to prescribed output $k$-planes $Y_1, \dots, Y_L \in \Gr(k, N)$. Mutually orthogonal targets make one exact fan-out law transparent, but leave open whether orthogonality causes the cost or merely exposes it. We show that orthogonality is inessential and that maximal memory is generic. If the $L$ target planes are in direct-sum position ($\dim \Span(Y_1, \dots, Y_L) = Lk$), then every square finite rational-inner interpolant regular at the nodes has McMillan degree at least $k(L-1)$, and this bound is attained, so the minimum McMillan degree is exactly $d_{\min} = k(L-1)$. When $N \ge Lk$, the direct-sum locus is open and dense in $\Gr(k, N)^L$, making the maximum degree the generic value. More generally, with $r = \dim \Span(Y_1, \dots, Y_L)$, every instance satisfies the sharp universal sandwich
+\[
+r - k \;\le\; d_{\min} \;\le\; k(L-1),
+\]
+independent of frame gauges and node separation. The upper bound is constructive via a zero-Schur positive semidefinite completion of the boundary Pick matrix for any shift $t > t_{\min} = -\lambda_{\min}(A_0)$; we identify the diagonal blocks with projected Wigner--Smith group delays, prove strict convexity of the total delay trace $\tr P(t)$ with a unique optimal shift $t^\star$, and bound the resulting condition-number versus pole-radius trade-off. The lower bound follows independently from the resolvent subspace containment and Pick--Stein displacement inertia.
+
+The generic law exposes an exact-data discontinuity: we exhibit $L$ direct-sum $k$-planes whose pairwise principal angles tend to zero ($\varepsilon \downarrow 0$) while $d_{\min}(\varepsilon) \equiv k(L-1)$ for every $\varepsilon > 0$ before collapsing to $0$ at $\varepsilon = 0$, governed by exact Gram margin $\varepsilon^2/(1+\varepsilon^2)$. A gauge-invariant, fail-closed noisy projector-sum certificate quantifies the $O(\varepsilon^2)$ precision needed to certify this cost and detects invalid error models. For scalar target lines ($k=1$), we prove the complete three-line phase diagram ($L=3$, all $N \ge 1$)---degree $0$ for one line, degree $1$ precisely for three distinct coplanar lines, and degree $2$ otherwise, showing that repeating a target raises minimal degree from $1$ to $2$---and extend the exact degree-one characterization to arbitrary $L \ge 3$ via Bloch coplanarity and $L-3$ real M\"obius cross-ratio constraints. Core algebraic, matrix-completion, colligation-kernel, Gram-spectrum, noisy-certificate, and M\"obius-rigidity theorems are machine-checked in standalone zero-Mathlib Lean~4.36.0 (22 audited theorems, $0$ \texttt{sorry}, $0$ warnings, $0$ custom axioms), complemented by an AST-audited zero-float SymPy verifier (\texttt{pytest -W error}) and a fully specified deterministic numerical campaign archived at \url{https://github.com/lluiseriksson/direct-sum-spectral-fanout-memory-v2} (release \texttt{v1.0.0}).
+\end{abstract}
+
+\noindent\textbf{Keywords:} rational inner matrix; McMillan degree; boundary Nevanlinna--Pick interpolation; positive semidefinite completion; Stein displacement; Wigner--Smith delay; spectral routing; Grassmannian.
+
+\section{The Question and the Main Universal Law}\label{sec:intro}
+
+A finite passive lossless discrete-time network with $N \ge 1$ ports is represented by an $N \times N$ rational matrix function $S(z)$ that is analytic on the open unit disk $\D = \{z \in \C : |z| < 1\}$ and unitary almost everywhere on the unit circle $\T = \{z \in \C : |z| = 1\}$; such functions are called \emph{square rational-inner matrices}. Because a rational matrix bounded on $\D$ cannot have poles on $\T$, every square rational-inner matrix is automatically analytic on an open neighborhood of the closed disk $\overline{\D}$ and unitary at every point of $\T$. Its \emph{McMillan degree} $\degMcM S \in \Nset_0$ equals the state dimension of a minimal conservative (unitary) realization of $S$.
+
+Fix integers $N \ge 1$, $1 \le k \le N$, and $L \ge 1$, an isometric input frame $X \in \C^{N \times k}$ ($X^* X = I_k$), distinct boundary frequencies $\zeta_1, \dots, \zeta_L \in \T$, and prescribed output $k$-planes $Y_1, \dots, Y_L \in \Gr(k, N)$. We require exact subspace routing at the nodes:
+\begin{equation}\label{eq:interp}
+S(\zeta_i)\,\ran X = Y_i, \qquad i = 1, \dots, L.
+\end{equation}
+Define the exact minimum memory (state count) required by this routing table:
+\begin{equation}\label{eq:dmin}
+d_{\min}(\zeta, Y; X) := \min\bigl\{\degMcM S : S \in \C^{N \times N}(z) \text{ is rational inner and satisfies \eqref{eq:interp}}\bigr\}.
+\end{equation}
+(In the trivial edge case $k=0$, the empty constraint is satisfied by $S \equiv I_N$, giving $d_{\min} = 0$; henceforth we take $1 \le k \le N$.) The quantity $d_{\min}$ is independent of the choice of input frame $X$: right-multiplying $S(z)$ by a constant unitary $V \in U(N)$ moves any $k$-plane to any other without changing $\degMcM S$. For $L = 1$, a constant unitary mapping $\ran X$ to $Y_1$ achieves $d_{\min} = 0$.
+
+For mutually orthogonal target $k$-planes ($Y_i \perp Y_j$ for $i \ne j$), $d_{\min} = k(L-1)$ is straightforward. However, that symmetric example does not distinguish whether orthogonality \emph{causes} the $k(L-1)$ cost or merely makes it easy to compute. Our first main result settles this question completely.
+
+\begin{theorem}[Universal sandwich]\label{thm:sandwich}
+Let $N \ge 1$, $1 \le k \le N$, and $L \ge 1$. Let $\zeta_1, \dots, \zeta_L \in \T$ be distinct boundary nodes and let $Y_1, \dots, Y_L \in \Gr(k, N)$ be $k$-planes with joint span dimension
+\[
+r := \dim \Span(Y_1, \dots, Y_L).
+\]
+Then the minimum McMillan degree satisfies
+\begin{equation}\label{eq:sandwich}
+r - k \;\le\; d_{\min}(\zeta, Y; X) \;\le\; k(L-1).
+\end{equation}
+Both inequalities are independent of node separation and frame gauges. The upper bound is certified constructively by an explicit rank-$k(L-1)$ zero-Schur Pick completion.
+\end{theorem}
+
+\begin{corollary}[Generic maximality]\label{cor:generic}
+Under the hypotheses of Theorem~\ref{thm:sandwich}, if the targets are in direct-sum position,
+\[
+\dim \Span(Y_1, \dots, Y_L) = Lk,
+\]
+then every square finite rational-inner interpolant satisfying \eqref{eq:interp} has McMillan degree at least $k(L-1)$, and this bound is attained, so
+\begin{equation}\label{eq:directsum}
+d_{\min}(\zeta, Y; X) = k(L-1).
+\end{equation}
+When $N \ge Lk$, the direct-sum locus $\mathcal{U} \subset \Gr(k, N)^L$ is open and dense. Hence the largest possible minimum degree $k(L-1)$ is the generic value rather than an exceptional orthogonal value.
+\end{corollary}
+
+Applying Theorem~\ref{thm:sandwich} with $L=2$ to any pair $(Y_i, Y_j)$ ($i \ne j$) drawn from a direct-sum table yields $d_{\min}(\{\zeta_i,\zeta_j\}, \{Y_i,Y_j\}; X) = k$. For $L \ge 2$, the ratio between the global minimum degree and the largest pairwise minimum degree is therefore $L - 1$: pairwise feasibility does not aggregate into global state economy. This complements recent exact action--memory tradeoffs for two-node arcs~\cite{Eriksson2026ActionMemoryDiamond,Eriksson2026SpectralSwitchSpeedLimits} and multi-node delay tomography~\cite{Eriksson2026DelayPickTomography}, where pairwise feasibility already underestimates multi-frequency memory obstructions.
+
+Three structural features separate Theorem~\ref{thm:sandwich} and Corollary~\ref{cor:generic} from the orthogonal case:
+\begin{enumerate}[leftmargin=*,nosep]
+\item The calibrated target block Gram matrix $G = [W_i^* W_j]$ may be completely dense and non-orthogonal.
+\item The upper bound requires an explicit block completion (Lemma~\ref{lem:zeroschur}) rather than a scalar Cauchy shift.
+\item Direct-sum targets can lie arbitrarily close in $\Gr(k, N)$, generating the exact-data discontinuity of Section~\ref{sec:collision}.
+\end{enumerate}
+
+\section{The Pick--Stein Interface and Rank--Degree Bridge}\label{sec:bridge}
+
+Choose arbitrary isometric frames $W_i \in \C^{N \times k}$ with $\ran W_i = Y_i$ ($W_i^* W_i = I_k$), and form the concatenated frame $W = [W_1 \;\cdots\; W_L] \in \C^{N \times Lk}$ and calibrated block Gram matrix
+\begin{equation}\label{eq:gram}
+G := \bigl[W_i^* W_j\bigr]_{i,j=1}^L = W^* W \in \C^{Lk \times Lk}.
+\end{equation}
+Changing frames inside the planes replaces $W_i$ by $W_i U_i$ ($U_i \in U(k)$), conjugating $G$ by a block-diagonal unitary. Consequently,
+\begin{equation}\label{eq:rankG}
+\rank G = \rank W = r
+\end{equation}
+is strictly gauge-invariant. Set
+\[
+Z := \diag(\zeta_1, \dots, \zeta_L) \otimes I_k \in \C^{Lk \times Lk}, \qquad J_L := \mathbf{1}_L \mathbf{1}_L^* \in \C^{L \times L}.
+\]
+The boundary Pick variables are the $k \times k$ blocks of a Hermitian matrix $P = [P_{ij}]_{i,j=1}^L \in \C^{Lk \times Lk}$ whose off-diagonal blocks are fixed by the frame data:
+\begin{equation}\label{eq:pick_offdiag}
+P_{ij} = \frac{I_k - W_i^* W_j}{1 - \bar{\zeta}_i \zeta_j}, \qquad i \ne j.
+\end{equation}
+The diagonal blocks $P_{ii} = P_{ii}^*$ are unconstrained because both numerator $I_k - W_i^* W_i$ and denominator $1 - |\zeta_i|^2$ vanish on $\T$. Equivalently, a Hermitian matrix $P \in \C^{Lk \times Lk}$ has off-diagonal blocks \eqref{eq:pick_offdiag} if and only if it satisfies the Pick--Stein displacement identity
+\begin{equation}\label{eq:stein}
+P - Z^* P Z = J_L \otimes I_k - G.
+\end{equation}
+
+We isolate the finite-dimensional boundary Nevanlinna--Pick realization bridge~\cite{BallKim1994,BolotnikovDym2006,GombaniMichaletzky2007} in a self-contained form with explicit decoupling of unit-circle modes prior to resolvent inversion and an explicit unitary-colligation converse.
+
+\begin{proposition}[Rank--degree bridge]\label{prop:bridge}
+Let $N \ge 1$, $1 \le k \le N$, $L \ge 1$, $\zeta_1, \dots, \zeta_L \in \T$ distinct, and $X, W_1, \dots, W_L \in \C^{N \times k}$ isometric.
+\begin{enumerate}[label=(\roman*),leftmargin=*,nosep]
+\item \emph{(Sufficiency)} If a positive semidefinite matrix $P \succeq 0$ satisfies \eqref{eq:stein}, then there exists a square rational-inner matrix $S(z)$ (analytic on an open neighborhood of $\overline{\D}$, hence regular at every $\zeta_i$) such that $S(\zeta_i) X = W_i$ for all $i=1,\dots,L$ and $\degMcM S \le \rank P$.
+\item \emph{(Necessity and Wigner--Smith delay)} Conversely, if $S(z)$ is any square rational-inner matrix of McMillan degree $d$ satisfying \eqref{eq:interp}, then with the induced isometric frames $W_i := S(\zeta_i) X$ and any minimal unitary realization $S(z) = D + z C (I_d - z A)^{-1} B$ ($\rho(A) < 1$), the matrix $P := F^* F \succeq 0$ built from $F_i := (I_d - \zeta_i A)^{-1} B X$ satisfies \eqref{eq:stein}, $\rank P \le d$, and its diagonal blocks equal the projected Wigner--Smith group delays
+\begin{equation}\label{eq:ws_diag}
+P_{ii} = X^* Q_S(\theta_i) X, \qquad Q_S(\theta) := -i S(e^{i\theta})^* \partial_\theta S(e^{i\theta}) \succeq 0, \qquad \zeta_i = e^{i\theta_i}.
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Put $q := \rank P$. If $q = 0$, then $P = 0$ and \eqref{eq:stein} gives $W_i^* W_j = I_k$ for all $i,j$; hence $\|W_i - W_j\|_F^2 = \tr(2I_k - W_i^* W_j - W_j^* W_i) = 0$, so $W_1 = \cdots = W_L$, realized with $\degMcM S = 0$ by any constant unitary $D \in U(N)$ satisfying $DX = W_1$.
+
+Assume $q \ge 1$ and factor $P = F^* F$ with $F = [F_1 \;\cdots\; F_L] \in \C^{q \times Lk}$ and $F_i \in \C^{q \times k}$. Writing \eqref{eq:stein} blockwise gives
+\[
+(\zeta_i F_i)^* (\zeta_j F_j) + X^* X = F_i^* F_j + W_i^* W_j \qquad (1 \le i,j \le L).
+\]
+Hence the linear map $V_0$ defined on $\mathcal{D}_0 := \Span_{i=1}^L \ran\!\begin{bmatrix}\zeta_i F_i \\ X\end{bmatrix} \subseteq \C^q \oplus \C^N$ by
+\[
+V_0 \begin{bmatrix}\zeta_i F_i \\ X\end{bmatrix} u = \begin{bmatrix}F_i \\ W_i\end{bmatrix} u \qquad (u \in \C^k)
+\]
+is well-defined and isometric. Because $\dim(\C^q \oplus \C^N) = q + N < \infty$, the orthogonal complements $\mathcal{D}_0^\perp$ and $(V_0 \mathcal{D}_0)^\perp$ have equal dimension, so $V_0$ extends to a unitary colligation
+\[
+U = \begin{bmatrix} A & B \\ C & D \end{bmatrix} \in U(q + N) \qquad \text{on } \C^q \oplus \C^N,
+\]
+satisfying the block relations
+\begin{equation}\label{eq:coll_interp}
+(I_q - \zeta_i A) F_i = B X, \qquad \zeta_i C F_i + D X = W_i \qquad (i = 1, \dots, L).
+\end{equation}
+
+Before inverting $I_q - \zeta_i A$, we decouple any unimodular state modes. Since $U$ is unitary, $A^* A + C^* C = I_q$ and $A A^* + B B^* = I_q$; in particular $\|A\| \le 1$. Let $\mathcal{H}_u := \bigoplus_{|\lambda|=1} \ker(A - \lambda I_q)$ and $\mathcal{H}_s := \mathcal{H}_u^\perp$. For any $v \in \ker(A - \lambda I_q)$ with $|\lambda| = 1$:
+\begin{itemize}[leftmargin=*,nosep]
+\item $\|Av\|^2 + \|Cv\|^2 = \|v\|^2$ forces $Cv = 0$.
+\item Since $\|A^* v\| \le \|v\|$ and $\langle A^* v, \bar{\lambda} v \rangle = \langle v, \lambda^{-1} A v \rangle = \|v\|^2$, equality in Cauchy--Schwarz forces $A^* v = \bar{\lambda} v$.
+\item Consequently $\|A^* v\|^2 + \|B^* v\|^2 = \|v\|^2$ forces $B^* v = 0$, i.e., $\ran B \perp \mathcal{H}_u$.
+\end{itemize}
+Thus $\mathcal{H}_u$ and $\mathcal{H}_s$ are orthogonal reducing subspaces of $A$, with $C|_{\mathcal{H}_u} = 0$ and $\ran B \subseteq \mathcal{H}_s$. Restricting $U$ to $\mathcal{H}_s \oplus \C^N$ produces a unitary colligation $U_s = \begin{bmatrix}A_s & B_s \\ C_s & D\end{bmatrix}$ of state dimension $q_s := \dim \mathcal{H}_s \le q$ whose state matrix $A_s$ has all eigenvalues strictly inside $\D$, so $\rho(A_s) < 1$.
+
+Now project \eqref{eq:coll_interp} onto $\mathcal{H}_s$ with $F_{i,s} := \Pi_{\mathcal{H}_s} F_i$. Using $C|_{\mathcal{H}_u} = 0$ and $\ran B \subseteq \mathcal{H}_s$, we obtain
+\[
+(I_{\mathcal{H}_s} - \zeta_i A_s) F_{i,s} = B_s X, \qquad \zeta_i C_s F_{i,s} + D X = W_i.
+\]
+Because $\rho(A_s) < 1$, the resolvent $(I_{\mathcal{H}_s} - z A_s)^{-1}$ exists for all $z$ in an open neighborhood of $\overline{\D}$. Hence $F_{i,s} = (I_{\mathcal{H}_s} - \zeta_i A_s)^{-1} B_s X$, and the transfer matrix
+\[
+S(z) := D + z C_s (I_{\mathcal{H}_s} - z A_s)^{-1} B_s
+\]
+is analytic on an open neighborhood of $\overline{\D}$, satisfies $S(\zeta_i) X = W_i$, and has $\degMcM S \le q_s \le q = \rank P$. Moreover, from the unitarity equations $D^* D + B_s^* B_s = I_N$, $D^* C_s + B_s^* A_s = 0$, and $C_s^* C_s + A_s^* A_s = I_{\mathcal{H}_s}$, a direct expansion (machine-checked in Lean~4 as \texttt{colligation\_kernel\_identity}) gives for all $z, w$ near $\overline{\D}$:
+\begin{equation}\label{eq:dbr_kernel}
+I_N - S(z)^* S(w) = (1 - \bar{z} w)\, B_s^* (I_{\mathcal{H}_s} - \bar{z} A_s^*)^{-1} (I_{\mathcal{H}_s} - w A_s)^{-1} B_s.
+\end{equation}
+Setting $w = z \in \T$ gives $S(z)^* S(z) = I_N$, so $S$ is square rational inner.
+
+(ii) Conversely, every square rational-inner matrix $S$ of McMillan degree $d$ admits a minimal unitary realization $S(z) = D + z C (I_d - z A)^{-1} B$ on $\C^d \oplus \C^N$~\cite{Potapov1955,BallKim1994,BolotnikovDym2006}. By the reducing-subspace argument in (i), any unimodular eigenvalue of $A$ would be both unobservable ($Cv=0$) and uncontrollable ($B^*v=0$), contradicting minimality; hence $\rho(A) < 1$ and $I_d - \zeta_i A$ is invertible at every node $\zeta_i \in \T$. Set $W_i := S(\zeta_i) X$ (isometric since $S(\zeta_i) \in U(N)$, with $\ran W_i = Y_i$) and $F_i := (I_d - \zeta_i A)^{-1} B X \in \C^{d \times k}$. Put $P := F^* F \succeq 0$ with $F = [F_1 \;\cdots\; F_L] \in \C^{d \times Lk}$. Then $\rank P \le d$, and compressing \eqref{eq:dbr_kernel} by $X$ at $(z, w) = (\zeta_i, \zeta_j)$ gives
+\[
+(1 - \bar{\zeta}_i \zeta_j) F_i^* F_j = X^* \bigl(I_N - S(\zeta_i)^* S(\zeta_j)\bigr) X = I_k - W_i^* W_j,
+\]
+which is precisely \eqref{eq:stein}. Finally, setting $z = e^{i\theta_i}$ and $w = e^{i(\theta_i + \delta)}$ in \eqref{eq:dbr_kernel} and letting $\delta \to 0$:
+\[
+\frac{I_N - S(e^{i\theta_i})^* S(e^{i(\theta_i+\delta)})}{1 - e^{i\delta}}
+= \frac{-S(e^{i\theta_i})^* \partial_\theta S(e^{i\theta_i})\,\delta + O(\delta^2)}{-i\delta + O(\delta^2)}
+\;\longrightarrow\; -i S(e^{i\theta_i})^* \partial_\theta S(e^{i\theta_i}) = Q_S(\theta_i),
+\]
+while the right-hand side of \eqref{eq:dbr_kernel} divided by $1 - \bar{z} w$ tends to $B^* (I_d - \bar{\zeta}_i A^*)^{-1} (I_d - \zeta_i A)^{-1} B$. Compressing by $X$ gives $P_{ii} = F_i^* F_i = X^* Q_S(\theta_i) X$.
+\end{proof}
+
+\section{Universal Rank-\texorpdfstring{$k(L-1)$}{k(L-1)} Completion and Delay--Conditioning Trade-Off}\label{sec:upper}
+
+Assume $L \ge 2$ (for $L = 1$, $d_{\min} = 0 = k(L-1)$ trivially). Partition the partially specified Hermitian Pick matrix \eqref{eq:pick_offdiag} after its first $L-1$ block rows and columns: let $A_0 \in \C^{m \times m}$ ($m := k(L-1)$) be the Hermitian matrix whose off-diagonal $k \times k$ blocks are \eqref{eq:pick_offdiag} for $1 \le i,j \le L-1$ ($i \ne j$) and whose diagonal $k \times k$ blocks are zero, and let $B_0 \in \C^{m \times k}$ stack the prescribed blocks $P_{1L}, \dots, P_{L-1,L}$. Since $\tr(A_0) = 0$, we have $\lambda_{\min}(A_0) \le 0$ and therefore
+\[
+t_{\min} := -\lambda_{\min}(A_0) \;\ge\; 0,
+\]
+with $t_{\min} \le \|A_0\|_2$ (strict inequality whenever $\lambda_{\max}(A_0) > -\lambda_{\min}(A_0)$).
+
+\begin{lemma}[Zero-Schur completion]\label{lem:zeroschur}
+For every real shift $t > t_{\min} = -\lambda_{\min}(A_0)$, set
+\begin{equation}\label{eq:zeroschur}
+Q(t) := t I_m + A_0 \succ 0, \qquad
+P(t) := \begin{bmatrix} Q(t) & B_0 \\ B_0^* & B_0^* Q(t)^{-1} B_0 \end{bmatrix} \in \C^{Lk \times Lk}.
+\end{equation}
+Then $P(t) \succeq 0$, $P(t)$ satisfies \eqref{eq:stein} with all prescribed off-diagonal blocks \eqref{eq:pick_offdiag}, and $\rank P(t) = m = k(L-1)$.
+\end{lemma}
+
+\begin{proof}
+Since $t > -\lambda_{\min}(A_0)$, $Q(t) \succ 0$ is invertible. For any $(x, y) \in \C^m \oplus \C^k$, the exact block quadratic-form factorization (verified in Lean~4 as \texttt{zero\_schur\_completion\_quadform}) gives
+\[
+\begin{bmatrix}x \\ y\end{bmatrix}^* P(t) \begin{bmatrix}x \\ y\end{bmatrix}
+= \bigl(x + Q(t)^{-1} B_0 y\bigr)^* Q(t) \bigl(x + Q(t)^{-1} B_0 y\bigr) \;\ge\; 0,
+\]
+with equality if and only if $x = -Q(t)^{-1} B_0 y$. Hence $P(t) \succeq 0$, $\ker P(t) = \{(-Q(t)^{-1} B_0 y, y) : y \in \C^k\}$ has dimension $k$, and $\rank P(t) = Lk - k = k(L-1)$. Only diagonal $k \times k$ blocks were chosen freely ($t I_k$ in blocks $1,\dots,L-1$ and $B_0^* Q(t)^{-1} B_0$ in block $L$), so every off-diagonal block equals \eqref{eq:pick_offdiag}.
+\end{proof}
+
+\begin{proof}[Proof of the upper bound in Theorem~\ref{thm:sandwich}]
+For $L = 1$, a constant unitary gives $d_{\min} = 0 = k(L-1)$. For $L \ge 2$, choose any $t > t_{\min}$ and apply Lemma~\ref{lem:zeroschur} to obtain $P(t) \succeq 0$ of rank $k(L-1)$ satisfying \eqref{eq:stein}. Proposition~\ref{prop:bridge}(i) then produces a square rational-inner interpolant $S$ with $\degMcM S \le \rank P(t) = k(L-1)$.
+\end{proof}
+
+While every $t > t_{\min}$ achieves the same minimal rank $k(L-1)$, the choice of $t$ governs two distinct engineering resources: the projected Wigner--Smith delay scale $\tr P(t)$ (equivalently pole proximity to $\T$) and the conditioning of the nonzero Pick spectrum $\kappa_+(P(t)) := \lambda_{\max}(P(t)) / \lambda_{\min}^+(P(t))$, where $\lambda_{\min}^+(P(t))$ denotes the smallest nonzero eigenvalue of $P(t)$.
+
+\begin{proposition}[Optimal delay shift and conditioning--pole trade-off]\label{prop:tradeoff}
+Let $L \ge 2$, $m = k(L-1)$, $t_{\min} = -\lambda_{\min}(A_0)$, and $P(t)$ be the rank-$m$ completion \eqref{eq:zeroschur} for $t > t_{\min}$.
+\begin{enumerate}[label=(\roman*),leftmargin=*,nosep]
+\item \emph{(Strict convexity of total projected delay)} The trace
+\[
+\Phi(t) := \tr P(t) = m t + \tr\!\bigl(B_0^* (t I_m + A_0)^{-1} B_0\bigr)
+\]
+satisfies $\Phi''(t) = 2\tr\!\bigl(B_0^* (t I_m + A_0)^{-3} B_0\bigr) \ge 0$ on $(t_{\min}, \infty)$. Whenever $B_0 \ne 0$, $\Phi$ is strictly convex; if in addition $B_0$ has a nonzero component on $\ker(A_0 - \lambda_{\min}(A_0) I_m)$ (or more generally whenever $\lim_{t \downarrow t_{\min}} \Phi'(t) < 0$), $\Phi$ attains a unique global minimizer $t^\star \in (t_{\min}, \infty)$.
+\item \emph{(Positive-spectrum condition number)} The $m$ nonzero eigenvalues of $P(t)$ coincide with the eigenvalues of $Q(t) + Q(t)^{-1/2} B_0 B_0^* Q(t)^{-1/2}$, yielding the exact bounds
+\begin{equation}\label{eq:cond_bound}
+\lambda_{\min}^+(P(t)) \ge t + \lambda_{\min}(A_0), \qquad
+\kappa_+(P(t)) \le \frac{t + \lambda_{\max}(A_0)}{t + \lambda_{\min}(A_0)} + \frac{\|B_0\|_2^2}{(t + \lambda_{\min}(A_0))^2}
+\;\xrightarrow[t \to \infty]{}\; 1.
+\end{equation}
+\item \emph{(Resolvent growth and pole proximity)} If the realization $U_s$ produced from $P(t)$ in Proposition~\ref{prop:bridge}(i) has no decoupled unimodular modes ($\mathcal{H}_u = \{0\}$), then for every $i \in \{1,\dots,L-1\}$,
+\begin{equation}\label{eq:res_lower}
+\bigl\|(I_{q_s} - \zeta_i A_s)^{-1}\bigr\|_2 \;\ge\; \sqrt{t}.
+\end{equation}
+In particular, choosing $t \gg 1$ forces the poles of $S$ toward $\T$ ($\|A_s\|_2 \ge 1 - t^{-1/2}$ whenever $\|A_s\|_2 < 1$), whereas $t = t^\star$ balances conditioning against stored energy and pole radius.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Writing the spectral decomposition $A_0 = \sum_{j=1}^m \mu_j u_j u_j^*$ with $\mu_1 = \lambda_{\min}(A_0) = -t_{\min}$ and weights $w_j := \|u_j^* B_0\|_2^2 \ge 0$ gives
+\[
+\Phi(t) = m t + \sum_{j=1}^m \frac{w_j}{t + \mu_j}, \qquad
+\Phi'(t) = m - \sum_{j=1}^m \frac{w_j}{(t + \mu_j)^2}, \qquad
+\Phi''(t) = 2 \sum_{j=1}^m \frac{w_j}{(t + \mu_j)^3}.
+\]
+Whenever $B_0 \ne 0$, at least one $w_j > 0$, so $\Phi''(t) > 0$ for all $t > t_{\min}$. Since $\lim_{t \to \infty} \Phi'(t) = m > 0$, if $\lim_{t \downarrow t_{\min}} \Phi'(t) < 0$ (automatic if $\sum_{\mu_j = \mu_1} w_j > 0$, since then $\Phi'(t) \to -\infty$), $\Phi'$ has a unique root $t^\star \in (t_{\min}, \infty)$.
+
+(ii) Factor $P(t) = F^* F$ with $F = \begin{bmatrix} Q(t)^{1/2} & Q(t)^{-1/2} B_0 \end{bmatrix} \in \C^{m \times Lk}$. The nonzero eigenvalues of $F^* F$ coincide with those of the $m \times m$ positive definite matrix
+\[
+F F^* = Q(t) + Q(t)^{-1/2} B_0 B_0^* Q(t)^{-1/2} \succeq Q(t).
+\]
+Hence $\lambda_{\min}^+(P(t)) = \lambda_{\min}(F F^*) \ge \lambda_{\min}(Q(t)) = t + \lambda_{\min}(A_0)$, while
+\[
+\lambda_{\max}(P(t)) = \|F F^*\|_2 \le \|Q(t)\|_2 + \|Q(t)^{-1/2}\|_2^2 \|B_0\|_2^2 = t + \lambda_{\max}(A_0) + \frac{\|B_0\|_2^2}{t + \lambda_{\min}(A_0)}.
+\]
+Dividing gives \eqref{eq:cond_bound}.
+
+(iii) When $\mathcal{H}_u = \{0\}$, $F_i = F_{i,s} = (I_{q_s} - \zeta_i A_s)^{-1} B_s X$ satisfies $F_i^* F_i = P_{ii}(t) = t I_k$ for $i \le L-1$. Because $U_s$ is unitary, $B_s^* B_s = I_N - D^* D \preceq I_N$, so $\|B_s X\|_F^2 \le \|X\|_F^2 = k$. Thus
+\[
+k t = \tr(F_i^* F_i) = \|(I_{q_s} - \zeta_i A_s)^{-1} B_s X\|_F^2 \le \|(I_{q_s} - \zeta_i A_s)^{-1}\|_2^2 \cdot k,
+\]
+proving \eqref{eq:res_lower}.
+\end{proof}
+
+\section{The Span Obstruction and Elementary Density Proof}\label{sec:lower}
+
+We prove the lower bound in Theorem~\ref{thm:sandwich} by two independent arguments---realization resolvent containment and Pick--Stein inertia---and then give a completely elementary proof of openness and density in Corollary~\ref{cor:generic}.
+
+Recall two elementary inertia facts for Hermitian matrices (denoting the number of strictly negative eigenvalues by $\nu_-$):
+\begin{enumerate}[leftmargin=*,nosep]
+\item If $P \succeq 0$ has rank $q$, then for any matrix $Z$ of matching size,
+\begin{equation}\label{eq:inertia1}
+\nu_-(P - Z^* P Z) \;\le\; \rank(Z^* P Z) \;\le\; q,
+\end{equation}
+because $P - Z^* P Z \succeq -Z^* P Z$ and $-Z^* P Z$ has at most $\rank(Z^* P Z)$ negative eigenvalues.
+\item Since $G \succeq 0$ and $J_L \otimes I_k \succeq 0$ has rank $k$, adding the positive semidefinite rank-$k$ matrix $J_L \otimes I_k$ to $-G$ can eliminate at most $k$ negative directions (by Weyl's monotonicity theorem), giving
+\begin{equation}\label{eq:inertia2}
+\nu_-(J_L \otimes I_k - G) \;\ge\; \nu_-(-G) - k = \rank G - k.
+\end{equation}
+\end{enumerate}
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{thm:sandwich}]
+Let $S(z) = D + z C (I_d - z A)^{-1} B$ be a minimal unitary realization of any square rational-inner interpolant of degree $d = \degMcM S$ satisfying \eqref{eq:interp}.
+
+\emph{Argument 1 (Resolvent containment).} For every $i = 1, \dots, L$, setting $F_i := (I_d - \zeta_i A)^{-1} B X$, we have $W_i = S(\zeta_i) X = D X + \zeta_i C F_i$, so
+\[
+W_i - W_1 = C\bigl(\zeta_i F_i - \zeta_1 F_1\bigr),
+\]
+machine-checked in Lean~4 as \texttt{resolvent\_output\_difference\_in\_ran\_C}.
+Hence every column of $W_i - W_1$ lies in $\ran C$, which has dimension at most $d$. Therefore
+\[
+Y_1 + \cdots + Y_L \;\subseteq\; Y_1 + \ran C \implies r = \dim \Span(Y_1,\dots,Y_L) \le k + \dim(\ran C) \le k + d,
+\]
+giving $d \ge r - k$.
+
+\emph{Argument 2 (Pick--Stein inertia).} By Proposition~\ref{prop:bridge}(ii), the realization yields $P \succeq 0$ with $\rank P \le d$ satisfying $P - Z^* P Z = J_L \otimes I_k - G$. Combining \eqref{eq:rankG}, \eqref{eq:inertia1}, and \eqref{eq:inertia2} gives
+\[
+r - k = \rank G - k \;\le\; \nu_-(J_L \otimes I_k - G) = \nu_-(P - Z^* P Z) \;\le\; \rank P \;\le\; d.
+\]
+Taking the minimum over all admissible interpolants gives $r - k \le d_{\min}$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:generic}]
+When $r = Lk$, Theorem~\ref{thm:sandwich} gives $Lk - k \le d_{\min} \le k(L-1)$, forcing $d_{\min} = k(L-1)$ (verified in Lean~4 as \texttt{sandwich\_implies\_direct\_sum\_exact}).
+
+Now assume $N \ge Lk$, and let $\mathcal{U} := \{(Y_1,\dots,Y_L) \in \Gr(k, N)^L : \dim \Span(Y_1,\dots,Y_L) = Lk\}$. Consider the open set of full-rank frame tuples
+\[
+\Omega := \bigl\{W = [W_1 \;\cdots\; W_L] \in \C^{N \times Lk} : \rank W_i = k \text{ for all } i = 1,\dots,L\bigr\} \subset \C^{N \times Lk},
+\]
+equipped with the canonical quotient projection $\pi : \Omega \to \Gr(k, N)^L$ sending $(W_1,\dots,W_L)$ to $(\ran W_1, \dots, \ran W_L)$, which is a continuous, open surjection. The preimage $\pi^{-1}(\mathcal{U}) = \{W \in \Omega : \rank W = Lk\}$ is open in $\Omega$ because it is the complement of the common zero locus of all $\binom{N}{Lk}$ polynomial $Lk \times Lk$ minors of $W$. Since $\pi$ is open, $\mathcal{U} = \pi(\pi^{-1}(\mathcal{U}))$ is open in $\Gr(k, N)^L$.
+
+To prove density without invoking external algebraic geometry, choose an orthogonal frame table $W^{\mathrm{orth}} = [E_1 \;\cdots\; E_L] \in \Omega$ whose top $Lk \times Lk$ minor $p(W)$ satisfies $p(W^{\mathrm{orth}}) = 1$ (possible because $N \ge Lk$). Given any $W^{(0)} \in \Omega$, consider the univariate complex polynomial
+\[
+q(\lambda) := p\bigl((1-\lambda) W^{(0)} + \lambda W^{\mathrm{orth}}\bigr), \qquad \lambda \in \C.
+\]
+Since $q(1) = 1 \ne 0$, $q$ is a nonzero polynomial of degree at most $Lk$, so it has at most $Lk$ roots in $\C$. Because $\Omega$ is open, for all sufficiently small $\lambda > 0$ outside those finitely many roots, $W(\lambda) := (1-\lambda) W^{(0)} + \lambda W^{\mathrm{orth}}$ lies in $\Omega$ and satisfies $p(W(\lambda)) \ne 0$, hence lies in $\pi^{-1}(\mathcal{U})$. Letting $\lambda \downarrow 0$ shows $\pi^{-1}(\mathcal{U})$ is dense in $\Omega$; continuity and surjectivity of $\pi$ imply that $\mathcal{U}$ is dense in $\Gr(k, N)^L$.
+\end{proof}
+
+\section{Colliding Targets and the Exact-Data Discontinuity}\label{sec:collision}
+
+Generic maximality yields a sharp discontinuity when direct-sum targets approach coincidence. Let $L \ge 2$, $k \ge 1$, and $N \ge (L+1)k$, and choose mutually orthogonal isometric $k$-frames $E_0, E_1, \dots, E_L \in \C^{N \times k}$ ($E_a^* E_b = \delta_{ab} I_k$). For $\varepsilon \ge 0$, define
+\begin{equation}\label{eq:collision_family}
+W_i(\varepsilon) := \frac{E_0 + \varepsilon E_i}{\sqrt{1 + \varepsilon^2}}, \qquad Y_i(\varepsilon) := \ran W_i(\varepsilon), \qquad i = 1, \dots, L.
+\end{equation}
+For all distinct $i, j$, the cross-Gram overlap is
+\begin{equation}\label{eq:collision_overlap}
+W_i(\varepsilon)^* W_j(\varepsilon) = \frac{1}{1 + \varepsilon^2}\, I_k,
+\end{equation}
+so every principal angle $\theta_{ij}(\varepsilon) = \arccos\!\bigl((1+\varepsilon^2)^{-1}\bigr) = \arctan(\varepsilon)$ tends to zero as $\varepsilon \downarrow 0$.
+
+\begin{corollary}[Maximal memory at arbitrarily small angles]\label{cor:collision}
+For the family \eqref{eq:collision_family} at any $L \ge 2$ distinct nodes $\zeta_1, \dots, \zeta_L \in \T$,
+\begin{equation}\label{eq:collision_jump}
+d_{\min}(\varepsilon) =
+\begin{cases}
+k(L-1), & \varepsilon > 0,\\
+0, & \varepsilon = 0.
+\end{cases}
+\end{equation}
+The calibrated block Gram matrix is $G_\varepsilon = \frac{J_L + \varepsilon^2 I_L}{1 + \varepsilon^2} \otimes I_k$, with exact spectrum
+\begin{equation}\label{eq:collision_spec}
+\sigma(G_\varepsilon) = \left\{\frac{L + \varepsilon^2}{1 + \varepsilon^2}\right\}^{(k)} \;\cup\; \left\{\frac{\varepsilon^2}{1 + \varepsilon^2}\right\}^{(k(L-1))},
+\end{equation}
+where superscripts denote algebraic multiplicities.
+\end{corollary}
+
+\begin{proof}
+Direct multiplication from \eqref{eq:collision_overlap} gives $G_\varepsilon = \frac{J_L + \varepsilon^2 I_L}{1 + \varepsilon^2} \otimes I_k$. On $\C^L$, $J_L + \varepsilon^2 I_L$ has eigenvalue $L + \varepsilon^2$ on $\Span\{\mathbf{1}_L\}$ (multiplicity $1$) and eigenvalue $\varepsilon^2$ on $\mathbf{1}_L^\perp$ (multiplicity $L-1$); tensoring with $I_k$ yields \eqref{eq:collision_spec} (verified in Lean~4 as \leanid{collision\_gram\_top\_eigenvalue}, \leanid{collision\_gram\_diff\_eigenvalue}, \leanid{collision\_gram\_strict\_pos\_eps\_ne\_zero}, and \leanid{collision\_gram\_kernel\_at\_zero}). Hence $\rank G_\varepsilon = Lk$ for every $\varepsilon > 0$, so Corollary~\ref{cor:generic} gives $d_{\min}(\varepsilon) = k(L-1)$. At $\varepsilon = 0$, $Y_1(0) = \cdots = Y_L(0) = \ran E_0$, realized by a constant unitary ($d_{\min}(0) = 0$).
+\end{proof}
+
+There is no contradiction with continuity of approximate interpolation: the feasible set changes discontinuously only because equality \eqref{eq:interp} is exact. Under a nonzero approximation tolerance, a constant unitary approximates \eqref{eq:collision_family} to accuracy $O(\varepsilon)$. The quadratic eigenvalue margin $\varepsilon^2/(1+\varepsilon^2)$ in \eqref{eq:collision_spec} is precisely the operational cost of distinguishing an expensive positive opening from a free collision (Figure~\ref{fig:collision}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig1_collision_and_scaling.pdf}
+\caption{Left: six direct-sum target lines ($L=6, k=1$) approach coincidence ($\varepsilon \downarrow 0$) while the exact minimum McMillan degree remains $5$ for every $\varepsilon > 0$ and the smallest Gram eigenvalue closes quadratically as $\varepsilon^2/(1+\varepsilon^2)$. Right: every target pair costs $k$ states, whereas the generic global task costs $k(L-1)$, yielding amplification factor $L-1$. Curves plot exact formulas.}
+\label{fig:collision}
+\end{figure}
+
+\section{A Gauge-Invariant Fail-Closed Noisy Span Certificate}\label{sec:noisy}
+
+Let $\Pi_i := W_i W_i^* \in \C^{N \times N}$ be the orthogonal projector onto $Y_i$, and define the projector sum
+\begin{equation}\label{eq:proj_sum}
+H := \sum_{i=1}^L \Pi_i = W W^* \succeq 0.
+\end{equation}
+The observable $H$ is strictly independent of all frame choices $W_i \mapsto W_i U_i$, and its nonzero eigenvalues coincide with those of $G = W^* W$; in particular $\rank H = \rank G = r$. Suppose Hermitian empirical estimates $\widehat{\Pi}_i$ satisfy operator-norm error bounds $\|\widehat{\Pi}_i - \Pi_i\|_2 \le \varepsilon_i$. Setting $\widehat{H} := \sum_{i=1}^L \widehat{\Pi}_i$ and $\eta := \sum_{i=1}^L \varepsilon_i$, the triangle inequality yields
+\begin{equation}\label{eq:weyl_event}
+\|\widehat{H} - H\|_2 \;\le\; \eta.
+\end{equation}
+No distributional assumption is required inside the theorem; \eqref{eq:weyl_event} may come from deterministic calibration bounds or a high-probability confidence event.
+
+\begin{theorem}[Fail-closed noisy span certificate]\label{thm:noisy}
+Assume \eqref{eq:weyl_event} holds, and let
+\[
+q_\eta := \#\bigl\{j \in \{1,\dots,N\} : \lambda_j(\widehat{H}) > \eta\bigr\}.
+\]
+Then:
+\begin{enumerate}[label=(\roman*),leftmargin=*,nosep]
+\item Every exact square rational-inner interpolant of $(Y_1, \dots, Y_L)$ satisfies
+\begin{equation}\label{eq:noisy_cert}
+\degMcM S \;\ge\; \max\{0,\, q_\eta - k\}.
+\end{equation}
+In particular, if $q_\eta = Lk$, then $d_{\min} = k(L-1)$ exactly.
+\item \emph{(Model falsification)} If $\lambda_{\min}(\widehat{H}) < -\eta$, then \eqref{eq:weyl_event} is mathematically impossible, falsifying the declared projector/error model.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) Ordering the eigenvalues of Hermitian matrices $H$ and $\widehat{H}$ in non-increasing order, Weyl's perturbation inequality under \eqref{eq:weyl_event} gives $|\lambda_j(\widehat{H}) - \lambda_j(H)| \le \eta$ for every $j$. Hence $\lambda_j(\widehat{H}) > \eta$ implies $\lambda_j(H) \ge \lambda_j(\widehat{H}) - \eta > 0$, so $\rank H \ge q_\eta$ (verified in Lean~4 as \leanid{noisy\_certificate\_rank\_lower\_bound} and \leanid{noisy\_certificate\_sound}). Applying the lower half of Theorem~\ref{thm:sandwich} gives \eqref{eq:noisy_cert}; when $q_\eta = Lk$, we have $r = Lk$ and Corollary~\ref{cor:generic} yields $d_{\min} = k(L-1)$.
+
+(ii) Since $H \succeq 0$, $\lambda_{\min}(H) \ge 0$. Under \eqref{eq:weyl_event}, $\lambda_{\min}(\widehat{H}) \ge \lambda_{\min}(H) - \eta \ge -\eta$, contradicting $\lambda_{\min}(\widehat{H}) < -\eta$ (verified in Lean~4 as \texttt{noisy\_certificate\_falsification}).
+\end{proof}
+
+The rule is strictly \emph{fail-closed}: an overly conservative $\eta$ can reduce $q_\eta$ (abstention) but can never overstate $d_{\min}$ on the event \eqref{eq:weyl_event}. For the colliding family \eqref{eq:collision_family}, certifying $q_\eta = Lk$ requires $\eta < \varepsilon^2/(1+\varepsilon^2) = O(\varepsilon^2)$: nearly coincident direct-sum planes are linearly close in angle yet quadratically hard to certify as algebraically independent.
+
+\section{The Three-Line Phase Diagram and Exact \texorpdfstring{$L$}{L}-Line Degree-One Criterion}\label{sec:phase}
+
+Outside the open dense direct-sum stratum, the span lower bound $r - k$ need not be tight. Even for $k = 1$ (scalar input channel, target lines $Y_i \in \Gr(1, N)$), the smallest nontrivial case $L = 3$ exhibits genuine non-monotone M\"obius rigidity.
+
+\begin{lemma}[Three-point $\C\mathbb{P}^1$ Bloch compiler]\label{lem:bloch}
+Let $\ell_1, \ell_2, \ell_3$ be three pairwise distinct lines in a complex two-plane $H \subseteq \C^N$ ($N \ge 2$). There exist an orthonormal basis $\{u, v\}$ of $H$, real numbers $\alpha, \beta > 0$ with $\alpha^2 + \beta^2 = 1$, and pairwise distinct points $\tau_1, \tau_2, \tau_3 \in \T$ such that
+\begin{equation}\label{eq:bloch_lat}
+\ell_i = \Span\{\alpha u + \beta \tau_i v\}, \qquad i = 1, 2, 3.
+\end{equation}
+Either cyclic orientation of $(\tau_1, \tau_2, \tau_3)$ on $\T$ can be achieved. Consequently, for any three distinct boundary nodes $\zeta_1, \zeta_2, \zeta_3 \in \T$, the orientation can be chosen so that a unique disk automorphism $b \in \Aut(\D)$ satisfies $b(\zeta_i) = \tau_i$ for $i = 1, 2, 3$.
+\end{lemma}
+
+\begin{proof}
+Identify $\mathbb{P}(H)$ with the unit Bloch sphere $S^2 \subset \R^3$ via an orthonormal basis $\{e_1, e_2\}$ of $H$, sending a unit vector $c_1 e_1 + c_2 e_2$ to $\bigl(2\operatorname{Re}(\bar{c}_1 c_2),\, 2\operatorname{Im}(\bar{c}_1 c_2),\, |c_1|^2 - |c_2|^2\bigr) \in S^2$. Three distinct points $p_1, p_2, p_3 \in S^2$ cannot be collinear in $\R^3$ (a Euclidean line meets $S^2$ in at most two points), so they determine a unique affine plane $\{p \in \R^3 : n \cdot p = h\}$ with unit normal $n \in S^2$ and $|h| < 1$ (non-tangent because it intersects $S^2$ in three points). Choose $R \in SO(3)$ mapping $n$ to $(0,0,1)^T$ and lift $R$ through the double cover $SU(2) \to SO(3)$ to obtain a new orthonormal basis $\{u, v\}$ of $H$. In this basis the three points lie on the latitude circle $p^{(3)} = h$, so they have unit representatives $\alpha u + \beta \tau_i v$ with $\alpha = \sqrt{(1+h)/2} > 0$, $\beta = \sqrt{(1-h)/2} > 0$, and pairwise distinct $\tau_i \in \T$. Replacing $n$ by $-n$ (via a $180^\circ$ rotation around a horizontal axis) reflects the latitude circle and reverses the cyclic orientation of $(\tau_1, \tau_2, \tau_3)$. Choose the orientation matching the cyclic order of $(\zeta_1, \zeta_2, \zeta_3)$ on $\T$. Since $\Aut(\D) \cong PSU(1,1)$ acts simply transitively on positively oriented triples of distinct points on $\T$, a unique degree-one Blaschke factor $b \in \Aut(\D)$ maps $\zeta_i \mapsto \tau_i$ for $i = 1, 2, 3$.
+\end{proof}
+
+\begin{theorem}[Complete three-line phase diagram]\label{thm:phase3}
+Let $N \ge 1$, $k = 1$, $L = 3$, $\zeta_1, \zeta_2, \zeta_3 \in \T$ be distinct boundary nodes, and $Y_1, Y_2, Y_3 \in \Gr(1, N)$ be target lines. Then
+\begin{equation}\label{eq:phase3}
+d_{\min} =
+\begin{cases}
+0, & Y_1 = Y_2 = Y_3,\\
+1, & Y_1, Y_2, Y_3 \text{ are pairwise distinct and } \dim \Span(Y_1, Y_2, Y_3) = 2,\\
+2, & \text{otherwise.}
+\end{cases}
+\end{equation}
+(When $N = 1$, only the first case occurs; the second case and the repeated-line branch of the third case require $N \ge 2$, while $\dim \Span = 3$ requires $N \ge 3$.)
+\end{theorem}
+
+\begin{proof}
+Case 1 ($Y_1 = Y_2 = Y_3$) is realized by, and forces, a constant unitary ($d_{\min} = 0$).
+
+For degree $1$, when $N = 1$ every degree-1 scalar Blaschke factor acts trivially on $\Gr(1,1)$, so only Case 1 occurs. Assume $N \ge 2$. By Potapov factorization~\cite{Potapov1955}, any $N \times N$ rational-inner matrix of McMillan degree $1$ has the canonical form
+\[
+S(z) = U \diag(1, b(z), I_{N-2}) V
+\]
+for constant unitaries $U, V \in U(N)$ and a disk automorphism $b \in \Aut(\D)$ (omitting $I_{N-2}$ when $N=2$). Write $V x = c_1 e_1 + c_2 e_2 + w_\perp$ with $w_\perp \in \Span\{e_3, \dots, e_N\}$. Setting $u := U(c_1 e_1 + w_\perp)$ and $v := U(c_2 e_2)$, we have $u \perp v$ and
+\[
+S(z) x = u + b(z) v.
+\]
+If $u = 0$ or $v = 0$, the output line $[S(z)x]$ is constant on $\T$. Otherwise $u, v \ne 0$ are orthogonal, and the nonconstant projective orbit $z \mapsto [u + b(z) v]$ lies inside the $2$-plane $\Span\{u, v\}$ and is \emph{strictly injective} on $\T$ because $b|_{\T}$ is a bijection (verified algebraically in Lean~4 as \texttt{degree1\_orbit\_no\_repeat}). Consequently, no degree-one rational-inner matrix can produce either three lines spanning dimension $3$ or two distinct lines with one repeated.
+
+Conversely, if $Y_1, Y_2, Y_3$ are pairwise distinct and span a $2$-plane $H$, Lemma~\ref{lem:bloch} provides $\{u, v\}$, $\alpha, \beta > 0$, $\tau_i \in \T$, and $b \in \Aut(\D)$ with $b(\zeta_i) = \tau_i$. Choosing constant unitaries $V, U \in U(N)$ with $Vx = \alpha e_1 + \beta e_2$, $U e_1 = u$, and $U e_2 = v$, the degree-one rational-inner matrix $S(z) = U \diag(1, b(z), I_{N-2}) V$ satisfies $S(\zeta_i) x = \alpha u + \beta \tau_i v \in Y_i$ for $i = 1,2,3$.
+
+Finally, in all remaining cases ($r = 3$, or $r = 2$ with a repeated target line), neither $d=0$ nor $d=1$ is feasible, while Theorem~\ref{thm:sandwich} guarantees $d_{\min} \le k(L-1) = 2$; hence $d_{\min} = 2$.
+\end{proof}
+
+Theorem~\ref{thm:phase3} reveals a sharp non-monotonicity invisible to span alone (Figure~\ref{fig:phase}): taking three distinct coplanar lines ($d_{\min} = 1$) and colliding two of them into a single repeated line while keeping the third distinct \emph{raises} the exact minimum degree from $1$ to $2$. For $L \ge 4$ scalar lines, the same Bloch-sphere geometry yields a complete characterization of the degree-one stratum. Recall the cross-ratio of four distinct points on $\T$:
+\[
+\CR(a, b, c, d) := \frac{(a - c)(b - d)}{(a - d)(b - c)} \in \R \setminus \{0, 1\},
+\]
+whose exact reality on $\T$ and invariance under every disk automorphism $b \in \Aut(\D)$ are proved in Lean~4 (\leanid{cross\_ratio\_real\_on\_T} and \leanid{cross\_ratio\_blaschke\_invariant}).
+
+\begin{proposition}[Exact $L$-line degree-one criterion]\label{prop:L4}
+Let $N \ge 2$, $k = 1$, $L \ge 3$, $\zeta_1, \dots, \zeta_L \in \T$ distinct, and $Y_1, \dots, Y_L \in \Gr(1, N)$ not all equal. Then $d_{\min} = 1$ if and only if all of the following hold:
+\begin{enumerate}[label=(\roman*),leftmargin=*,nosep]
+\item $Y_1, \dots, Y_L$ are pairwise distinct and lie in a common complex $2$-plane $H$;
+\item their Bloch-sphere images $p_1, \dots, p_L \in S^2 \cong \mathbb{P}(H)$ are coplanar in $\R^3$, hence lie on a unique non-degenerate latitude circle $C = S^2 \cap \{n \cdot p = h\}$ ($|h| < 1$) with azimuthal coordinates $\tau_1, \dots, \tau_L \in \T$; and
+\item for one of the two orientations of $C$ ($\tau_i$ or $\bar{\tau}_i$), the triple $(\tau_1, \tau_2, \tau_3)$ has the same cyclic order on $\T$ as $(\zeta_1, \zeta_2, \zeta_3)$ and all $L-3$ real cross-ratios match:
+\begin{equation}\label{eq:cr_match}
+\CR(\tau_1, \tau_2, \tau_3, \tau_m) = \CR(\zeta_1, \zeta_2, \zeta_3, \zeta_m), \qquad m = 4, \dots, L.
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{(Necessity)} As in Theorem~\ref{thm:phase3}, any nonconstant degree-one orbit has the form $[\alpha u + \beta b(z) v]$ with $\alpha, \beta > 0$, $u \perp v$ orthonormal, and $b \in \Aut(\D)$, whose Bloch-sphere image traces the circle $n \cdot p = \alpha^2 - \beta^2$ with $\tau_i = b(\zeta_i)$. Since $b \in \Aut(\D)$ is an orientation-preserving M\"obius bijection of $\T$, (i)--(iii) follow immediately.
+
+\emph{(Sufficiency)} By (i)--(ii) and Lemma~\ref{lem:bloch}, choosing the orientation of $C$ given by (iii) yields a unique $b \in \Aut(\D)$ with $b(\zeta_j) = \tau_j$ for $j = 1, 2, 3$. For each $m \in \{4, \dots, L\}$, M\"obius invariance of $\CR$ and \eqref{eq:cr_match} give
+\[
+\CR\bigl(\tau_1, \tau_2, \tau_3, b(\zeta_m)\bigr)
+= \CR(\zeta_1, \zeta_2, \zeta_3, \zeta_m)
+= \CR(\tau_1, \tau_2, \tau_3, \tau_m).
+\]
+Because $\tau_1, \tau_2, \tau_3$ are distinct, $w \mapsto \CR(\tau_1, \tau_2, \tau_3, w)$ is injective on $\widehat{\C}$, forcing $b(\zeta_m) = \tau_m$ for all $m = 4, \dots, L$. Setting $S(z) = U \diag(1, b(z), I_{N-2}) V$ as in Theorem~\ref{thm:phase3} realizes all $L$ lines with McMillan degree $1$.
+\end{proof}
+
+For $L = 3$, condition (ii) is automatic and (iii) is vacuous, recovering Theorem~\ref{thm:phase3}; for $L = 4$ at nodes $\zeta = (1, i, -1, -i)$ ($\CR(\zeta) = 2$), four coplanar lines on the same Bloch circle with $\tau = (1, i, -1, (3-4i)/5)$ satisfy $\CR(\tau) = 3 \ne 2$, obstructing degree $1$ despite Bloch coplanarity (machine-checked in Lean~4 as {\small\texttt{witness\_L4\_cross\_ratio\_obstruction}}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig2_three_line_phase_diagram.pdf}
+\caption{Left: Bloch-sphere latitude circle $n \cdot p = h$ ($|h|<1$) determined by three distinct coplanar target lines (Lemma~\ref{lem:bloch}). Right: complete three-line phase diagram (Theorem~\ref{thm:phase3}) exhibiting non-monotone M\"obius rigidity on the singular $r = 2$ stratum.}
+\label{fig:phase}
+\end{figure}
+
+\section{Formal Verification, Exact Symbolic Checks, and Deterministic Stress Tests}\label{sec:verify}
+
+All mathematical theorems in Sections~\ref{sec:intro}--\ref{sec:phase} are proved analytically and do not rely on floating-point evidence. To provide independent machine-checked assurance and full computational reproducibility, we accompany this paper with a public MIT-licensed verification repository at
+\begin{center}
+\url{https://github.com/lluiseriksson/direct-sum-spectral-fanout-memory-v2} \quad (release \texttt{v1.0.0}),
+\end{center}
+strictly separating three verification layers: (1) standalone zero-Mathlib Lean~4.36.0 proofs, (2) an AST-audited zero-float exact SymPy test suite, and (3) a fully specified deterministic numerical stress-test campaign.
+
+\subsection{Standalone Lean 4.36.0 and AST-Audited Zero-Float SymPy Layers}
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \textbf{Lean 4.36.0} (\leanid{DirectSumFanOutCore.lean}, \leanid{AuditAxioms.lean} in \texttt{lean/}): Compiles cleanly under \leanid{lean -DwarningAsError=true} with zero Mathlib dependencies, $0$ \texttt{sorry}, $0$ warnings, $0$ \texttt{native\_decide}, and $0$ custom axioms across all 22 audited public declarations (Table~\ref{tab:audit}). The algebraic matrix identities---Zero-Schur quadratic-form factorization and kernel exactness (Lemma~\ref{lem:zeroschur}), unitary-colligation de Branges--Rovnyak kernel identity (Proposition~\ref{prop:bridge}), resolvent difference factorization (Section~\ref{sec:lower}), Blaschke injectivity and degree-1 no-repeat obstruction (Theorem~\ref{thm:phase3}), and cross-ratio reality and M\"obius invariance on $\T$ (Proposition~\ref{prop:L4})---are proved generically over an arbitrary involutive commutative ring (\texttt{StarCommRing}) / domain (\texttt{StarDomain}), instantiated concretely on $\Z[i]$ (\texttt{GaussInt}), alongside general-dimension integer proofs of the colliding Gram spectrum/strict positivity (Corollary~\ref{cor:collision}) and fail-closed noisy certificate soundness/falsification (Theorem~\ref{thm:noisy}).
+\item \textbf{AST-audited zero-float SymPy} (\leanid{src/verify\_exact\_sympy.py}, \leanid{tests/test\_exact\_sympy.py}): Enforces a static Python AST gate verifying $0$ floating-point/complex literals and $0$ numeric-approximation imports or calls (\texttt{numpy}, \texttt{scipy}, \texttt{mpmath}, \texttt{float}, \texttt{evalf}, \texttt{N}). All $5/5$ tests pass under \texttt{pytest -W error}, certifying exact zero-Schur completions for non-orthogonal tables $(L, k) \in \{(3,1),(4,1),(3,2)\}$, an explicit exact $5 \times 5$ unitary colligation ($d=2, N=3, k=1$) with exact Wigner--Smith diagonal match \eqref{eq:ws_diag}, exact symbolic spectra for $G_\varepsilon$ ($L = 3, 4, 5$), exact algebraic rank-1 Pick impossibility ($|u_2|^2 = 1 + c^2/4 > 1$) for repeated coplanar lines, and exact $L=4$ feasible vs.\ obstructed cross-ratio witnesses.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Summary of formal Lean 4.36.0 and exact zero-float SymPy verification layers (repository release \texttt{v1.0.0}).}
+\label{tab:audit}
+\scriptsize
+\begin{tabular}{@{}llll@{}}
+\toprule
+Layer & Artifact & Scope Verified & Gate Result \\
+\midrule
+Lean 4.36.0 & \texttt{lean/DirectSumFanOutCore.lean} & 22 thms (Thms.~\ref{thm:sandwich}--\ref{thm:phase3}, Prop.~\ref{prop:L4}) & 0 \texttt{sorry}, 0 warn, 0 custom ax. \\
+Lean Audit  & \texttt{lean/AuditAxioms.lean} & \texttt{\#print axioms} (22 decls.) & Standard kernel axioms only \\
+Exact SymPy & \texttt{src/verify\_exact\_sympy.py} & Zero-Schur, $5{\times}5$ coll., $G_\varepsilon$, $L{=}3,4$ & AST 0/0/0; \texttt{pytest -W error} 5/5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Fully Specified Deterministic Numerical Campaign}
+
+Strictly separated from the exact verifier, \texttt{src/numerical\_campaign.py} runs with fixed NumPy PCG64 seed \texttt{20261205} and freezes all outputs in \texttt{artifacts/campaign\_summary.json}:
+
+\begin{enumerate}[leftmargin=*,nosep]
+\item \textbf{512 arbitrary-node non-orthogonal completions:} Cycling $L \in \{3,\dots,8\}$ and $k \in \{1,2,3\}$ with ambient dimension $N = Lk + 2$, boundary nodes drawn uniformly on $\T$ with minimum pairwise chordal gap $0.15$, Haar-random isometric frames $W_i \in \C^{N \times k}$ (QR of i.i.d.\ $\mathcal{CN}(0,1)$ with positive $R$-diagonal), and optimal-delay shift $t^\star$ (Proposition~\ref{prop:tradeoff}). Across all 512 trials: $512/512$ achieved exact numerical rank $k(L-1)$ (tolerance $10^{-10}\|P\|_2$), worst relative Stein residual $7.52 \times 10^{-16}$, and worst relative PSD violation $5.72 \times 10^{-16}$.
+\item \textbf{20 near-collision fixtures:} Family \eqref{eq:collision_family} with $L = 6$, $k = 1$, $N = 7$ at cube-root-generalized uniform nodes and 20 log-spaced openings $\varepsilon \in [10^{-4}, 10^{-1}]$. All $20/20$ matched \eqref{eq:collision_spec} to max eigenvalue error $2.66 \times 10^{-15}$ and Pick completion rank $5$.
+\item \textbf{Six dense unitary colligations (Table~\ref{tab:colligations}):} Synthesized via lurking-isometry SVD completion using both optimal-delay shift $t^\star$ and an inflated shift $t_{\mathrm{hi}} = t_{\min} + 5\max(1, t^\star - t_{\min}) + 5$. Optimal-delay synthesis achieves $10^{-15}$ interpolation and unitarity errors while substantially lowering both total projected delay $\tr P$ and pole spectral radius $\rho(A_s)$ relative to $t_{\mathrm{hi}}$, matching Proposition~\ref{prop:tradeoff} (Figure~\ref{fig:tradeoff}).
+\item \textbf{1,024 noisy projector-sum trials $+$ 64 falsification trials:} $512$ direct-sum ($r = Lk$) and $512$ rank-deficient ($k \le r < Lk$) tables ($L \in \{3,4,5,6\}$, $k \in \{1,2\}$, $N = Lk + 2$) perturbed by Hermitian Gaussian Wigner noise $\Delta_i$ scaled to exact operator norm $\varepsilon_i \in [0.1, 0.7] \cdot \lambda_{\min}^+(H)/(2L)$ ($\eta = \sum_i \varepsilon_i$). Results: $512/512$ direct-sum tables certified, $0/1{,}024$ overcertifications, and $64/64$ mis-specified-error trials (nullspace perturbation $-0.5 vv^*$ with declared $\eta = 0.1$) detected via $\lambda_{\min}(\widehat{H}) < -\eta$.
+\item \textbf{Four clustered-node stress fixtures:} $L = 4$, $k = 1$, $N = 5$, nodes $\{1, e^{i\delta}, e^{2i\pi/3}, e^{4i\pi/3}\}$ with $\delta \in \{10^{-2}, 10^{-4}, 10^{-6}, 10^{-8}\}$, shift $t = t_{\min} + 1$, declared Stein tolerance $10^{-11}$. Because $\|P\|_2 \propto \delta^{-1}$ (reaching $2.17 \times 10^8$ at $\delta = 10^{-8}$), relative double-precision Stein residuals scale honestly as $O(\epsilon_{\mathrm{mach}}/\delta)$: $3.59\times 10^{-15}$ ($\delta=10^{-2}$), $5.54\times 10^{-13}$ ($\delta=10^{-4}$), $3.68\times 10^{-12}$ ($\delta=10^{-6}$, all passing $10^{-11}$), and $5.17\times 10^{-9}$ at $\delta=10^{-8}$ (exceeding $10^{-11}$ due to IEEE-754 cancellation, while numerical rank remains $3$). We do not claim reliable double-precision colligation synthesis at $\delta = 10^{-8}$.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Representative unitary colligations synthesized from Haar-random dense target Gram matrices (seed \texttt{20261205}), comparing optimal-delay shift $t^\star$ (Proposition~\ref{prop:tradeoff}) against inflated shift $t_{\mathrm{hi}}$. Errors are spectral norms.}
+\label{tab:colligations}
+\small
+\begin{tabular}{@{}rrrrrrrrrr@{}}
+\toprule
+$L$ & $k$ & $N$ & States & $t^\star$ & Interp.\ err. & Unitary err. & $\rho(A_s(t^\star))$ & $\tr P(t^\star)$ & $\rho(A_s(t_{\mathrm{hi}}))$ \\
+\midrule
+3 & 1 & 4  & 2 & 1.3432 & $1.54\times 10^{-15}$ & $1.37\times 10^{-15}$ & 0.6182 &  4.731 & 0.9578 \\
+4 & 1 & 5  & 3 & 2.0549 & $5.02\times 10^{-15}$ & $3.56\times 10^{-15}$ & 0.6752 &  7.815 & 0.9395 \\
+3 & 2 & 7  & 4 & 2.2261 & $2.28\times 10^{-15}$ & $2.39\times 10^{-15}$ & 0.7953 & 12.136 & 0.9473 \\
+4 & 2 & 9  & 6 & 1.8450 & $4.08\times 10^{-15}$ & $8.41\times 10^{-15}$ & 0.7721 & 13.920 & 0.9484 \\
+5 & 2 & 11 & 8 & 2.9350 & $3.95\times 10^{-15}$ & $6.96\times 10^{-15}$ & 0.8744 & 30.071 & 0.9630 \\
+6 & 1 & 8  & 5 & 4.4682 & $6.41\times 10^{-15}$ & $3.59\times 10^{-15}$ & 0.7994 & 23.614 & 0.9550 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig3_delay_conditioning_tradeoff.pdf}
+\caption{Delay--conditioning--pole trade-off of the zero-Schur completion $P(t)$ on a dense non-orthogonal $L=4, k=1, N=5$ instance (Proposition~\ref{prop:tradeoff}). Left: strictly convex total projected Wigner--Smith delay $\tr P(t)$ attaining its unique minimum at $t^\star$. Right: positive-spectrum condition number $\kappa_+(P(t))$ (solid) and upper bound \eqref{eq:cond_bound} (dashed) decrease toward $1$ as $t$ increases, while the colligation pole spectral radius $\rho(A_s(t))$ (dash-dot) is driven toward $1$.}
+\label{fig:tradeoff}
+\end{figure}
+
+\section{Scope, Relation to Prior Work, and Limitations}\label{sec:scope}
+
+Boundary matrix Schur interpolation, minimal rational interpolation, and degree control rest on a deep classical literature~\cite{Potapov1955,AntoulasBallKangWillems1990,BallKim1994,BolotnikovDym2006,GombaniMichaletzky2007,BallBolotnikov2018}. Scalar boundary Blaschke interpolation has sharp minimal-degree theory~\cite{JonesRuscheweyh1987,SemmlerWegert2006}, subspace Nevanlinna--Pick interpolation has been applied to discrete-time matrix all-pass filter design~\cite{RapisardaWillems1997,BharathGaharwarAppaiahPal2023}, and positive semidefinite completion is classical~\cite{Dancis1992}. We do not claim any of these general tools as new.
+
+Our contribution is their sharp synthesis for gauge-free passive subspace spectral fan-out: the node-independent universal sandwich (Theorem~\ref{thm:sandwich}), open-dense generic maximality (Corollary~\ref{cor:generic}), the universal zero-Schur completion with exact Wigner--Smith delay optimization and conditioning--pole bounds (Lemma~\ref{lem:zeroschur}, Proposition~\ref{prop:tradeoff}), the colliding-target discontinuity and quadratic Gram margin (Corollary~\ref{cor:collision}), the gauge-invariant fail-closed noisy span certificate (Theorem~\ref{thm:noisy}), and the exact $L=3$ phase diagram and $L \ge 3$ degree-one cross-ratio criterion (Theorem~\ref{thm:phase3}, Proposition~\ref{prop:L4}).
+
+Several scope boundaries remain explicit:
+\begin{itemize}[leftmargin=*,nosep]
+\item Exact interpolation at finitely many distinct boundary nodes is assumed throughout; approximate, broadband, or derivative constraints define different optimization problems.
+\item The transfer function is finite-dimensional, square, rational, and inner; lossy, active, nonrational, or infinite-delay distributed systems lie outside the theorem.
+\item McMillan degree counts internal dynamical states; it does not by itself bound dwell time, bandwidth, sensitivity, or physical loss (though Proposition~\ref{prop:tradeoff} explicitly links the Pick shift $t$ to Wigner--Smith delay and pole radius).
+\item Theorem~\ref{thm:noisy} is conditional on valid operator-norm bounds $\|\widehat{\Pi}_i - \Pi_i\|_2 \le \varepsilon_i$.
+\item Complete stratification of singular strata outside direct-sum position for general $L \ge 4$ or $k \ge 2$ remains open beyond the degree-one scalar characterization of Proposition~\ref{prop:L4}.
+\end{itemize}
+
+\section{Conclusion}\label{sec:conclusion}
+
+Generic passive spectral fan-out is maximally expensive. The exact state count $k(L-1)$ requires neither orthogonal targets, nor large principal angles, nor wide frequency separation: it is forced by algebraic independence on an open dense subset of $\Gr(k, N)^L$ and persists at arbitrarily small positive angles. The zero-Schur completion proves that no routing table costs more, while resolvent containment and Pick--Stein inertia prove that direct-sum tables cost no less. The colliding family separates exact complexity from geometric proximity through the quadratic margin $\varepsilon^2/(1+\varepsilon^2)$, turning that separation into a fail-closed certification threshold. Finally, the three-line phase diagram and $L$-line cross-ratio criterion show that span determines exact memory only on the generic stratum: on singular strata, M\"obius rigidity supplies an independent memory obstruction.
+
+\medskip
+\noindent\textbf{Data and code availability.} The standalone Lean~4.36.0 formalization, AST-audited zero-float SymPy verifier, deterministic numerical campaign, frozen JSON summary, and figure generation scripts are archived under the MIT license at \url{https://github.com/lluiseriksson/direct-sum-spectral-fanout-memory-v2} (release \texttt{v1.0.0}).
+
+\medskip
+\noindent\textbf{AI-assistance disclosure.} The author used AI assistance for literature triage, Lean~4.36.0 mechanization, symbolic and numerical verification scripting, adversarial proof review, and manuscript editing. All mathematical statements, proofs, code artifacts, and citations were audited by the author, who takes full responsibility for every claim.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
